@@ -1,5 +1,5 @@
 import Tweens from "./class/Tweens.js";
-import Automaton from "./class/Automaton.js";
+import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
 import AutomatonRenderer2D from "./class/AutomatonRenderer2D.js";
 import Circle from "./class/Circle.js";
 
@@ -16,7 +16,7 @@ const rows = Math.floor(ctx.canvas.height / cellSize);
 const cols = Math.floor(ctx.canvas.width / cellSize);
 
 // terrain type caverne : regle B678/S345678
-const automaton = new Automaton({ rows, cols, birth: [6, 7, 8], survival: [3, 4, 5, 6, 7, 8] });
+const automaton = new AutomatonWithPathfinding({ rows, cols, birth: [6, 7, 8], survival: [3, 4, 5, 6, 7, 8] });
 const automatonRenderer = new AutomatonRenderer2D({ automaton, cellSize });
 
 // 55% de cases libres au hasard, puis 8 generations pour lisser le bruit

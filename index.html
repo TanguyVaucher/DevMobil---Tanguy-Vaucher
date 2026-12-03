@@ -18,11 +18,38 @@
       touch-action: none;
       background-color: black;
     }
+    /* petit menu en haut a gauche, par dessus le canvas */
+    .tools {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      gap: 5px;
+    }
+    .tools button {
+      padding: 6px 10px;
+      font-size: 16px;
+      border: 2px solid black;
+      background-color: white;
+      cursor: pointer;
+    }
+    /* bouton choisi en noir */
+    .tools button.active {
+      background-color: black;
+      color: white;
+    }
   </style>
   <script src="lib/mainloop.min.js"></script>
   <script type="module" src="index.js"></script>
 </head>
 <body>
   <canvas></canvas>
+  <div class="tools">
+    <button type="button" data-tool="destination" class="active">Arrivée</button>
+    <button type="button" data-tool="spawn">Départ</button>
+    <button type="button" data-tool="wall">Mur</button>
+    <button type="button" id="arrows" class="active">Flèches</button>
+    <button type="button" id="pause">Pause</button>
+  </div>
 </body>
 </html>

@@ -22,6 +22,11 @@ export default class Automaton {
     return this.matrix.get(row, col) === 1;
   }
 
+  // vivante devient morte et inversement (case libre <-> mur)
+  switchState(row, col) {
+    this.matrix.set(row, col, this.isAlive(row, col) ? 0 : 1);
+  }
+
   // chaque case a une chance aliveProb d'etre vivante
   randomize(aliveProb) {
     this.matrix.forEach((row, col) => {
@@ -52,7 +57,7 @@ export default class Automaton {
       if (!isAlive && this.birth.has(nbAlive)) toSwitch.push([row, col]);
     });
     for (const [row, col] of toSwitch) {
-      this.matrix.set(row, col, this.isAlive(row, col) ? 0 : 1);
+      this.switchState(row, col);
     }
   }
 

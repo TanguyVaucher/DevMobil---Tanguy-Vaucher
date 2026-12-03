@@ -30,6 +30,18 @@ export default class DancerManager {
     this.automaton.flowFieldTo(cell.row, cell.col);
   }
 
+  // apres un changement de mur : meme arrivee mais le flot doit etre recalcule
+  refreshFlow() {
+    if (this.destination !== null) this.automaton.flowFieldTo(this.destination.row, this.destination.col);
+  }
+
+  // vrai si la case est le depart ou l'arrivee (on n'y met pas de mur)
+  isSpawnOrDestination({ row, col }) {
+    const isSpawn = row === this.spawnCell.row && col === this.spawnCell.col;
+    const isDestination = this.destination !== null && row === this.destination.row && col === this.destination.col;
+    return isSpawn || isDestination;
+  }
+
   // vrai si le depart a une prochaine case, donc un chemin vers l'arrivee
   hasPath() {
     return this.spawnCell !== null && this.automaton.getNextCell(this.spawnCell) !== false;

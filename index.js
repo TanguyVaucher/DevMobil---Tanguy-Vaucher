@@ -3,6 +3,7 @@ import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
 import DiscoRenderer2D from "./class/DiscoRenderer2D.js";
 import DancerManager from "./class/DancerManager.js";
 import Vector2D from "./class/Vector2D.js";
+import ToolMenu from "./class/ToolMenu.js";
 
 // on recupere le canvas et son contexte 2d
 // width et height = taille reelle en pixels, sinon le dessin est flou
@@ -64,19 +65,36 @@ tweens.create({
   animate: hue => automatonRenderer.setHue(hue),
 });
 
-// clic ou toucher : on choisit l'arrivee
+// menu d'outils (arrivee, depart, mur, fleches, pause)
+const toolMenu = new ToolMenu();
+
+// clic ou toucher : l'action depend de l'outil choisi dans le menu
 canvas.addEventListener("pointerdown", event => {
   const clickPosition = new Vector2D({ x: event.offsetX, y: event.offsetY });
   const cell = automatonRenderer.positionToCell(clickPosition);
 
-  // hors de la grille ou sur un mur : on ignore
-  if (!automaton.isWalkable(cell.row, cell.col)) return;
+  // hors de la grille : on ignore
+  if (!automaton.getMatrix2D().isValidIndex(cell.row, cell.col)) return;
 
-  dancerManager.setDestination(cell);
+  // outil mur : on pose ou on enleve un mur, puis on recalcule le flot
+  // pas de mur sur le depart ou l'arrivee
+  if (toolMenu.tool === "wall") {
+    if (dancerManager.isSpawnOrDestination(cell)) return;
+    automaton.switchState(cell.row, cell.col);
+    dancerManager.refreshFlow();
+    return;
+  }
+
+  // depart et arrivee seulement sur une case libre
+  if (!automaton.isWalkable(cell.row, cell.col)) return;
+  if (toolMenu.tool === "spawn") dancerManager.setSpawnCell(cell);
+  if (toolMenu.tool === "destination") dancerManager.setDestination(cell);
 });
 
 // update : fait avancer la simulation, dt = temps ecoule en ms
+// en pause on ne fait rien avancer, mais le dessin continue
 function tickUpdate(dt) {
+  if (toolMenu.paused) return;
   tweens.update(dt);
   dancerManager.update(dt);
 }
@@ -86,7 +104,7 @@ function tickUpdate(dt) {
 function tickRender() {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   automatonRenderer.draw(ctx);
-  automatonRenderer.drawFlow(ctx);
+  if (toolMenu.showArrows) automatonRenderer.drawFlow(ctx);
   automatonRenderer.drawCellMarker(ctx, dancerManager.spawnCell, "lime");
   if (dancerManager.destination !== null) {
     const destinationColor = dancerManager.hasPath() ? "white" : "red";

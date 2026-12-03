@@ -1,3 +1,5 @@
+import Vector2D from "./Vector2D.js";
+
 // s'occupe seulement de dessiner l'automate sur le canvas
 export default class AutomatonRenderer2D {
 
@@ -6,6 +8,22 @@ export default class AutomatonRenderer2D {
     this.cellSize = cellSize;
     this.colorFree = colorFree;
     this.colorWall = colorWall;
+  }
+
+  // case -> position du centre de la case en pixels
+  cellToPosition({ row, col }) {
+    return new Vector2D({
+      x: col * this.cellSize + this.cellSize / 2,
+      y: row * this.cellSize + this.cellSize / 2,
+    });
+  }
+
+  // position en pixels -> case qui contient ce point
+  positionToCell(position) {
+    return {
+      row: Math.floor(position.y / this.cellSize),
+      col: Math.floor(position.x / this.cellSize),
+    };
   }
 
   // une case = un carre, le +1 et -1 laissent un petit trait entre les cases

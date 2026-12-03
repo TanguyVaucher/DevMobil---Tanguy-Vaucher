@@ -30,6 +30,16 @@ export default class Automaton {
     });
   }
 
+  // une case vivante au hasard { row, col }, ou null s'il n'y en a aucune
+  getRandomAliveCell() {
+    const aliveCells = [];
+    this.matrix.forEach((row, col) => {
+      if (this.isAlive(row, col)) aliveCells.push({ row, col });
+    });
+    if (aliveCells.length === 0) return null;
+    return aliveCells[Math.floor(Math.random() * aliveCells.length)];
+  }
+
   // une generation : on calcule d'abord toutes les cases a changer
   // puis on les change, sinon les premieres cases changees faussent le calcul des suivantes
   applyRule() {

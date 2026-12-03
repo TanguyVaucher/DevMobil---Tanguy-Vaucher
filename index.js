@@ -1,6 +1,7 @@
 import Tweens from "./class/Tweens.js";
 import Automaton from "./class/Automaton.js";
 import AutomatonRenderer2D from "./class/AutomatonRenderer2D.js";
+import Circle from "./class/Circle.js";
 
 // on recupere le canvas et son contexte 2d
 // width et height = taille reelle en pixels, sinon le dessin est flou
@@ -20,10 +21,23 @@ const automatonRenderer = new AutomatonRenderer2D({ automaton, cellSize });
 
 // 55% de cases libres au hasard, puis 8 generations pour lisser le bruit
 // on le fait une seule fois ici, apres le terrain ne bouge plus
-automaton.randomize(0.55);
-for (let i = 0; i < 8; i++) {
-  automaton.applyRule();
+// si aucune case libre a la fin, on recommence un nouveau terrain
+let startCell = null;
+while (startCell === null) {
+  automaton.randomize(0.55);
+  for (let i = 0; i < 8; i++) {
+    automaton.applyRule();
+  }
+  startCell = automaton.getRandomAliveCell();
 }
+
+// le cercle part du centre d'une case libre au hasard
+// rayon un peu plus petit que la moitie d'une case pour qu'il tienne dedans
+const circle = new Circle({
+  position: automatonRenderer.cellToPosition(startCell),
+  cell: startCell,
+  radius: cellSize * 0.35,
+});
 
 // gestionnaire des tweens (servira pour animer le cercle plus tard)
 const tweens = new Tweens();
@@ -37,6 +51,7 @@ function tickUpdate(dt) {
 function tickRender() {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   automatonRenderer.draw(ctx);
+  circle.draw(ctx);
 }
 
 // boucle principale, pas de temps par defaut de MainLoop (60 fois par seconde)

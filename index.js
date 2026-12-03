@@ -1,9 +1,8 @@
 import Tweens from "./class/Tweens.js";
 import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
 import DiscoRenderer2D from "./class/DiscoRenderer2D.js";
-import Dancer from "./class/Dancer.js";
+import DancerManager from "./class/DancerManager.js";
 import Vector2D from "./class/Vector2D.js";
-import CircleMover from "./class/CircleMover.js";
 
 // on recupere le canvas et son contexte 2d
 // width et height = taille reelle en pixels, sinon le dessin est flou
@@ -35,23 +34,26 @@ while (startCell === null) {
   startCell = automaton.getRandomAliveCell();
 }
 
-// personnalisation : on tire un des 4 danseurs au hasard
-const dancerImages = ["img/danseur1.png", "img/danseur2.png", "img/danseur3.png", "img/danseur4.png"];
-const dancerImage = new Image();
-dancerImage.src = dancerImages[Math.floor(Math.random() * dancerImages.length)];
-
-// le cercle (ici un danseur) part du centre d'une case libre au hasard
-// rayon un peu plus petit que la moitie d'une case pour qu'il tienne dedans
-const circle = new Dancer({
-  position: automatonRenderer.cellToPosition(startCell),
-  cell: startCell,
-  radius: cellSize * 0.35,
-  image: dancerImage,
+// les 4 images de danseurs, chargees une seule fois
+const dancerImages = ["img/danseur1.png", "img/danseur2.png", "img/danseur3.png", "img/danseur4.png"].map(src => {
+  const image = new Image();
+  image.src = src;
+  return image;
 });
 
-// gestionnaire des tweens, c'est lui qui fait bouger le cercle
+// gestionnaire des tweens, c'est lui qui fait bouger les danseurs
 const tweens = new Tweens();
-const circleMover = new CircleMover({ circle, automaton, automatonRenderer, tweens });
+
+// la foule de danseurs, le depart est la case libre tiree au hasard
+// rayon un peu plus petit que la moitie d'une case pour qu'il tienne dedans
+const dancerManager = new DancerManager({
+  automaton,
+  automatonRenderer,
+  tweens,
+  images: dancerImages,
+  radius: cellSize * 0.35,
+});
+dancerManager.setSpawnCell(startCell);
 
 // disco : la teinte fait le tour de 0 a 360 en 3 secondes, en boucle
 tweens.create({
@@ -62,46 +64,35 @@ tweens.create({
   animate: hue => automatonRenderer.setHue(hue),
 });
 
-// destination choisie (null au debut), blanche si on peut l'atteindre, rouge sinon
-let destination = null;
-let destinationColor = "white";
-
-// clic ou toucher : on choisit la destination
+// clic ou toucher : on choisit l'arrivee
 canvas.addEventListener("pointerdown", event => {
-  // pendant le trajet on ignore les nouvelles destinations
-  if (circleMover.isMoving()) return;
-
   const clickPosition = new Vector2D({ x: event.offsetX, y: event.offsetY });
   const cell = automatonRenderer.positionToCell(clickPosition);
 
   // hors de la grille ou sur un mur : on ignore
   if (!automaton.isWalkable(cell.row, cell.col)) return;
 
-  destination = cell;
-  automaton.flowFieldTo(cell.row, cell.col);
-
-  // si le cercle est deja dessus il n'a pas besoin de bouger
-  // sinon s'il n'a pas de prochaine case dans la flowMap, la destination est inaccessible
-  const isOnDestination = circle.cell.row === cell.row && circle.cell.col === cell.col;
-  const hasPath = isOnDestination || automaton.getNextCell(circle.cell) !== false;
-  destinationColor = hasPath ? "white" : "red";
-
-  // il y a un chemin et on n'y est pas encore : on part
-  if (hasPath && !isOnDestination) circleMover.moveToNextCell();
+  dancerManager.setDestination(cell);
 });
 
 // update : fait avancer la simulation, dt = temps ecoule en ms
 function tickUpdate(dt) {
   tweens.update(dt);
+  dancerManager.update(dt);
 }
 
 // draw : dessine juste l'etat actuel, ne modifie rien
+// depart en vert, arrivee en blanc (rouge si le depart ne peut pas l'atteindre)
 function tickRender() {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   automatonRenderer.draw(ctx);
   automatonRenderer.drawFlow(ctx);
-  if (destination !== null) automatonRenderer.drawCellMarker(ctx, destination, destinationColor);
-  circle.draw(ctx);
+  automatonRenderer.drawCellMarker(ctx, dancerManager.spawnCell, "lime");
+  if (dancerManager.destination !== null) {
+    const destinationColor = dancerManager.hasPath() ? "white" : "red";
+    automatonRenderer.drawCellMarker(ctx, dancerManager.destination, destinationColor);
+  }
+  dancerManager.draw(ctx);
 }
 
 // boucle principale, pas de temps par defaut de MainLoop (60 fois par seconde)

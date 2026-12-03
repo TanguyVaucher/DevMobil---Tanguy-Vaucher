@@ -3,6 +3,7 @@ import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
 import AutomatonRenderer2D from "./class/AutomatonRenderer2D.js";
 import Circle from "./class/Circle.js";
 import Vector2D from "./class/Vector2D.js";
+import CircleMover from "./class/CircleMover.js";
 
 // on recupere le canvas et son contexte 2d
 // width et height = taille reelle en pixels, sinon le dessin est flou
@@ -40,8 +41,9 @@ const circle = new Circle({
   radius: cellSize * 0.35,
 });
 
-// gestionnaire des tweens (servira pour animer le cercle plus tard)
+// gestionnaire des tweens, c'est lui qui fait bouger le cercle
 const tweens = new Tweens();
+const circleMover = new CircleMover({ circle, automaton, automatonRenderer, tweens });
 
 // destination choisie (null au debut), verte si on peut l'atteindre, rouge sinon
 let destination = null;
@@ -49,6 +51,9 @@ let destinationColor = "limegreen";
 
 // clic ou toucher : on choisit la destination
 canvas.addEventListener("pointerdown", event => {
+  // pendant le trajet on ignore les nouvelles destinations
+  if (circleMover.isMoving()) return;
+
   const clickPosition = new Vector2D({ x: event.offsetX, y: event.offsetY });
   const cell = automatonRenderer.positionToCell(clickPosition);
 
@@ -63,6 +68,9 @@ canvas.addEventListener("pointerdown", event => {
   const isOnDestination = circle.cell.row === cell.row && circle.cell.col === cell.col;
   const hasPath = isOnDestination || automaton.getNextCell(circle.cell) !== false;
   destinationColor = hasPath ? "limegreen" : "red";
+
+  // il y a un chemin et on n'y est pas encore : on part
+  if (hasPath && !isOnDestination) circleMover.moveToNextCell();
 });
 
 // update : fait avancer la simulation, dt = temps ecoule en ms

@@ -1,7 +1,7 @@
 import Tweens from "./class/Tweens.js";
 import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
 import DiscoRenderer2D from "./class/DiscoRenderer2D.js";
-import Circle from "./class/Circle.js";
+import Dancer from "./class/Dancer.js";
 import Vector2D from "./class/Vector2D.js";
 import CircleMover from "./class/CircleMover.js";
 
@@ -13,7 +13,8 @@ ctx.canvas.width = ctx.canvas.clientWidth;
 ctx.canvas.height = ctx.canvas.clientHeight;
 
 // taille d'une case en pixels, le nb de lignes et colonnes depend de la taille du canvas
-const cellSize = 30;
+// 40 et pas 30 sinon les danseurs sont trop petits
+const cellSize = 40;
 const rows = Math.floor(ctx.canvas.height / cellSize);
 const cols = Math.floor(ctx.canvas.width / cellSize);
 
@@ -34,12 +35,18 @@ while (startCell === null) {
   startCell = automaton.getRandomAliveCell();
 }
 
-// le cercle part du centre d'une case libre au hasard
+// personnalisation : on tire un des 4 danseurs au hasard
+const dancerImages = ["img/danseur1.png", "img/danseur2.png", "img/danseur3.png", "img/danseur4.png"];
+const dancerImage = new Image();
+dancerImage.src = dancerImages[Math.floor(Math.random() * dancerImages.length)];
+
+// le cercle (ici un danseur) part du centre d'une case libre au hasard
 // rayon un peu plus petit que la moitie d'une case pour qu'il tienne dedans
-const circle = new Circle({
+const circle = new Dancer({
   position: automatonRenderer.cellToPosition(startCell),
   cell: startCell,
   radius: cellSize * 0.35,
+  image: dancerImage,
 });
 
 // gestionnaire des tweens, c'est lui qui fait bouger le cercle

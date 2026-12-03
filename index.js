@@ -99,6 +99,7 @@ function tickUpdate(dt) {
 function tickRender() {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   automatonRenderer.draw(ctx);
+  automatonRenderer.drawFlow(ctx);
   if (destination !== null) automatonRenderer.drawCellMarker(ctx, destination, destinationColor);
   circle.draw(ctx);
 }

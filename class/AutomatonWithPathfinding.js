@@ -3,6 +3,12 @@ import Automaton from "./Automaton.js";
 // meme automate (grille, regles) + la recherche de chemin
 export default class AutomatonWithPathfinding extends Automaton {
 
+  // flowMap vide des le depart, comme ca on peut la lire avant le premier clic
+  constructor(options) {
+    super(options);
+    this.initFlowMap();
+  }
+
   // on peut marcher sur une case si elle est dans la grille et libre (vivante)
   isWalkable(row, col) {
     return this.matrix.isValidIndex(row, col) && this.isAlive(row, col);

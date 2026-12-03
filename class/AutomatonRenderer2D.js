@@ -1,5 +1,12 @@
 import Vector2D from "./Vector2D.js";
 
+// fleche a afficher selon la direction vers la prochaine case "dRow,dCol"
+const ARROWS = {
+  "-1,-1": "↖", "-1,0": "↑", "-1,1": "↗",
+  "0,-1": "←", "0,1": "→",
+  "1,-1": "↙", "1,0": "↓", "1,1": "↘",
+};
+
 // s'occupe seulement de dessiner l'automate sur le canvas
 export default class AutomatonRenderer2D {
 
@@ -31,6 +38,22 @@ export default class AutomatonRenderer2D {
     ctx.strokeStyle = color;
     ctx.lineWidth = 4;
     ctx.strokeRect(col * this.cellSize + 4, row * this.cellSize + 4, this.cellSize - 7, this.cellSize - 7);
+  }
+
+  // une fleche par case vers sa prochaine case dans la flowMap
+  // rien sur les murs, la destination et les cases inaccessibles (false)
+  drawFlow(ctx) {
+    ctx.fillStyle = "rgb(0 0 0 / 60%)";
+    ctx.font = `${this.cellSize * 0.5}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    this.automaton.getMatrix2D().forEach((row, col) => {
+      const next = this.automaton.getNextCell({ row, col });
+      if (next === false) return;
+      const arrow = ARROWS[`${next.row - row},${next.col - col}`];
+      const center = this.cellToPosition({ row, col });
+      ctx.fillText(arrow, center.x, center.y);
+    });
   }
 
   // couleur d'une case, separee de draw pour pouvoir la changer dans une classe fille

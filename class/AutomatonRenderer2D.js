@@ -33,12 +33,17 @@ export default class AutomatonRenderer2D {
     ctx.strokeRect(col * this.cellSize + 4, row * this.cellSize + 4, this.cellSize - 7, this.cellSize - 7);
   }
 
+  // couleur d'une case, separee de draw pour pouvoir la changer dans une classe fille
+  getCellColor(row, col) {
+    return this.automaton.isAlive(row, col) ? this.colorFree : this.colorWall;
+  }
+
   // une case = un carre, le +1 et -1 laissent un petit trait entre les cases
   draw(ctx) {
     this.automaton.getMatrix2D().forEach((row, col) => {
       const x = col * this.cellSize;
       const y = row * this.cellSize;
-      ctx.fillStyle = this.automaton.isAlive(row, col) ? this.colorFree : this.colorWall;
+      ctx.fillStyle = this.getCellColor(row, col);
       ctx.fillRect(x + 1, y + 1, this.cellSize - 1, this.cellSize - 1);
     });
   }

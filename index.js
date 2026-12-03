@@ -1,6 +1,6 @@
 import Tweens from "./class/Tweens.js";
 import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
-import AutomatonRenderer2D from "./class/AutomatonRenderer2D.js";
+import DiscoRenderer2D from "./class/DiscoRenderer2D.js";
 import Circle from "./class/Circle.js";
 import Vector2D from "./class/Vector2D.js";
 import CircleMover from "./class/CircleMover.js";
@@ -19,7 +19,8 @@ const cols = Math.floor(ctx.canvas.width / cellSize);
 
 // terrain type caverne : regle B678/S345678
 const automaton = new AutomatonWithPathfinding({ rows, cols, birth: [6, 7, 8], survival: [3, 4, 5, 6, 7, 8] });
-const automatonRenderer = new AutomatonRenderer2D({ automaton, cellSize });
+// renderer disco (personnalisation), il herite du renderer normal
+const automatonRenderer = new DiscoRenderer2D({ automaton, cellSize });
 
 // 55% de cases libres au hasard, puis 8 generations pour lisser le bruit
 // on le fait une seule fois ici, apres le terrain ne bouge plus
@@ -45,9 +46,18 @@ const circle = new Circle({
 const tweens = new Tweens();
 const circleMover = new CircleMover({ circle, automaton, automatonRenderer, tweens });
 
-// destination choisie (null au debut), verte si on peut l'atteindre, rouge sinon
+// disco : la teinte fait le tour de 0 a 360 en 3 secondes, en boucle
+tweens.create({
+  from: 0,
+  to: 360,
+  dur: 3000,
+  loop: true,
+  animate: hue => automatonRenderer.setHue(hue),
+});
+
+// destination choisie (null au debut), blanche si on peut l'atteindre, rouge sinon
 let destination = null;
-let destinationColor = "limegreen";
+let destinationColor = "white";
 
 // clic ou toucher : on choisit la destination
 canvas.addEventListener("pointerdown", event => {
@@ -67,7 +77,7 @@ canvas.addEventListener("pointerdown", event => {
   // sinon s'il n'a pas de prochaine case dans la flowMap, la destination est inaccessible
   const isOnDestination = circle.cell.row === cell.row && circle.cell.col === cell.col;
   const hasPath = isOnDestination || automaton.getNextCell(circle.cell) !== false;
-  destinationColor = hasPath ? "limegreen" : "red";
+  destinationColor = hasPath ? "white" : "red";
 
   // il y a un chemin et on n'y est pas encore : on part
   if (hasPath && !isOnDestination) circleMover.moveToNextCell();

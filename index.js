@@ -2,6 +2,7 @@ import Tweens from "./class/Tweens.js";
 import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
 import AutomatonRenderer2D from "./class/AutomatonRenderer2D.js";
 import Circle from "./class/Circle.js";
+import Vector2D from "./class/Vector2D.js";
 
 // on recupere le canvas et son contexte 2d
 // width et height = taille reelle en pixels, sinon le dessin est flou
@@ -42,6 +43,28 @@ const circle = new Circle({
 // gestionnaire des tweens (servira pour animer le cercle plus tard)
 const tweens = new Tweens();
 
+// destination choisie (null au debut), verte si on peut l'atteindre, rouge sinon
+let destination = null;
+let destinationColor = "limegreen";
+
+// clic ou toucher : on choisit la destination
+canvas.addEventListener("pointerdown", event => {
+  const clickPosition = new Vector2D({ x: event.offsetX, y: event.offsetY });
+  const cell = automatonRenderer.positionToCell(clickPosition);
+
+  // hors de la grille ou sur un mur : on ignore
+  if (!automaton.isWalkable(cell.row, cell.col)) return;
+
+  destination = cell;
+  automaton.flowFieldTo(cell.row, cell.col);
+
+  // si le cercle est deja dessus il n'a pas besoin de bouger
+  // sinon s'il n'a pas de prochaine case dans la flowMap, la destination est inaccessible
+  const isOnDestination = circle.cell.row === cell.row && circle.cell.col === cell.col;
+  const hasPath = isOnDestination || automaton.getNextCell(circle.cell) !== false;
+  destinationColor = hasPath ? "limegreen" : "red";
+});
+
 // update : fait avancer la simulation, dt = temps ecoule en ms
 function tickUpdate(dt) {
   tweens.update(dt);
@@ -51,6 +74,7 @@ function tickUpdate(dt) {
 function tickRender() {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   automatonRenderer.draw(ctx);
+  if (destination !== null) automatonRenderer.drawCellMarker(ctx, destination, destinationColor);
   circle.draw(ctx);
 }
 

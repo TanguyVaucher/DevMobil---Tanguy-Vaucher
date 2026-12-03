@@ -26,6 +26,13 @@ export default class AutomatonRenderer2D {
     };
   }
 
+  // cadre de couleur dans une case (pour montrer la destination)
+  drawCellMarker(ctx, { row, col }, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(col * this.cellSize + 4, row * this.cellSize + 4, this.cellSize - 7, this.cellSize - 7);
+  }
+
   // une case = un carre, le +1 et -1 laissent un petit trait entre les cases
   draw(ctx) {
     this.automaton.getMatrix2D().forEach((row, col) => {

@@ -33,7 +33,7 @@ export default class AutomatonRenderer2D {
     };
   }
 
-  // cadre de couleur dans une case (pour montrer la destination)
+  // cadre de couleur dans une case (pour montrer le depart et l'arrivee)
   drawCellMarker(ctx, { row, col }, color) {
     ctx.strokeStyle = color;
     ctx.lineWidth = 4;

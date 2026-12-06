@@ -1,3 +1,5 @@
 NOTES.md
 cours/
 revision/
+*.md
+.DS_Store
